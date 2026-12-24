@@ -42,6 +42,6 @@ Tudo fica guardado no aparelho de quem canta. Se a página fechar, é só abrir 
 
 ## Para mudar o app
 
-A versão em uso fica na pasta `v7`. Para publicar uma mudança, copie a pasta para `v8` e troque o número em `index.html` e `sw.js`. Assim ninguém recebe metade de uma versão e metade da outra. As pastas `js`, `css` e `v6`, `cartela.html` e `imprimir.html` são de versões anteriores e podem ser apagadas depois da festa.
+A versão em uso fica na pasta `v8`. Para publicar uma mudança, copie a pasta para `v9` e troque o número em `index.html` e `sw.js`. Assim ninguém recebe metade de uma versão e metade da outra. As pastas `js`, `css`, `v6` e `v7`, `cartela.html` e `imprimir.html` são de versões anteriores e podem ser apagadas depois da festa.
 
-As falas são gravadas com voz sintética e ficam em `v7/voz`. Se o arquivo não chegar, o app usa a voz do próprio aparelho.
+As falas são gravadas com voz sintética e ficam em `v8/voz`. Se o arquivo não chegar, o app usa a voz do próprio aparelho.

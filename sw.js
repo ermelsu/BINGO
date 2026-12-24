@@ -1,10 +1,10 @@
 /* A cópia que faz o bingo abrir na hora e funcionar sem internet.
-   Cada versão fica na própria pasta (v7, v8...) e não muda depois de publicada. A cópia só é trocada
+   Cada versão fica na própria pasta (v8, v9...) e não muda depois de publicada. A cópia só é trocada
    quando a versão nova chegou inteira: uma versão nunca se mistura com a outra.
    Para publicar uma mudança: copie a pasta para o próximo número e troque o número aqui e no index.html. */
 'use strict';
 
-const VERSAO = 'v7/';
+const VERSAO = 'v8/';
 const PREFIXO = 'bingo-familia-';
 const CACHE = PREFIXO + VERSAO;
 const ESPERA = 2500;
