@@ -15,7 +15,7 @@ Bingo tradicional de 75 pedras que roda direto no navegador: sorteia o brinde de
 1. Abra o endereço no aparelho de quem vai cantar as pedras (de preferência um notebook ligado na TV).
 2. **Pessoas:** escreva um nome por linha, ou pule. Serve só para marcar quem ganhou.
 3. **Pacotes:** cole um número em cada pacote de brinde e diga quantos são. O app sorteia só o número, sem mostrar o que tem dentro.
-4. **Começar:** toque em **Ouvir** para testar a voz e em **Começar o bingo**.
+4. **Começar:** toque em **Ouvir** para testar a voz e em **Começar o bingo**. Em **Mais opções** dá para escolher a voz de mulher ou de homem.
 5. Em cada rodada: **Sortear o pacote da rodada**, cada pessoa pega uma cartela, **Começar a rodada** e **Próxima pedra**. As cinco pedras anteriores ficam na tela e o painel mostra todas.
 6. Quando alguém gritar, toque em **Bingo! Conferir** e digite só os números que fecharam. O app não conhece as cartelas: ele diz se os números saíram. Veja na folha se estão alinhados, toque em **Escolher quem ganhou** e no nome da pessoa.
 7. Alarme falso: **Não fechou, continuar a rodada**. Marcou a pessoa errada: **Foi engano, voltar para a rodada**. Nada se perde.
@@ -42,4 +42,6 @@ Tudo fica guardado no aparelho de quem canta. Se a página fechar, é só abrir 
 
 ## Para mudar o app
 
-A versão em uso fica na pasta `v6`. Para publicar uma mudança, copie a pasta para `v7` e troque o número em `index.html` e `sw.js`. Assim ninguém recebe metade de uma versão e metade da outra. As pastas `js` e `css` da raiz, `cartela.html` e `imprimir.html` são da versão anterior e podem ser apagadas depois da festa.
+A versão em uso fica na pasta `v7`. Para publicar uma mudança, copie a pasta para `v8` e troque o número em `index.html` e `sw.js`. Assim ninguém recebe metade de uma versão e metade da outra. As pastas `js`, `css` e `v6`, `cartela.html` e `imprimir.html` são de versões anteriores e podem ser apagadas depois da festa.
+
+As falas são gravadas com voz sintética e ficam em `v7/voz`. Se o arquivo não chegar, o app usa a voz do próprio aparelho.

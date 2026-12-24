@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="v6/css/estilo.css">
+<link rel="stylesheet" href="v7/css/estilo.css">
 </head>
 <body class="app" data-tela="preparar" data-mesa="espera">
 <header class="topo">
@@ -146,7 +146,7 @@
   <header class="janela__topo"><h2>Mais opções</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
   <label class="campo">Nome do bingo <input id="cfg-titulo" type="text" maxlength="40"></label>
   <label class="campo">Ganha quem fechar <select id="cfg-padrao"></select></label>
-  <label class="campo">Voz <select id="cfg-voz"></select></label>
+  <label class="campo">Voz <select id="cfg-voz"><option value="mulher">Mulher</option><option value="homem">Homem</option><option value="aparelho">Voz do aparelho</option><option value="nao">Sem voz</option></select></label>
   <label class="campo">Segundos entre pedras no automático <input id="cfg-intervalo" type="number" inputmode="numeric" min="3" max="30"></label>
   <label class="chave"><input id="cfg-som" type="checkbox"> Efeitos de som</label>
   <label class="chave"><input id="cfg-frases" type="checkbox"> Bordões tradicionais</label>
@@ -161,11 +161,11 @@
 <datalist id="nomes"></datalist>
 <div class="recado" id="recado" role="status" hidden></div>
 
-<script src="v6/js/ajustes.js"></script>
-<script src="v6/js/motor.js"></script>
-<script src="v6/js/frases.js"></script>
-<script src="v6/js/dados.js"></script>
-<script src="v6/js/voz.js"></script>
-<script src="v6/js/app.js"></script>
+<script src="v7/js/ajustes.js"></script>
+<script src="v7/js/motor.js"></script>
+<script src="v7/js/frases.js"></script>
+<script src="v7/js/dados.js"></script>
+<script src="v7/js/voz.js"></script>
+<script src="v7/js/app.js"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 /* A cópia que faz o bingo abrir na hora e funcionar sem internet.
-   Cada versão fica na própria pasta (v6, v7...) e não muda depois de publicada. A cópia só é trocada
+   Cada versão fica na própria pasta (v7, v8...) e não muda depois de publicada. A cópia só é trocada
    quando a versão nova chegou inteira: uma versão nunca se mistura com a outra.
    Para publicar uma mudança: copie a pasta para o próximo número e troque o número aqui e no index.html. */
 'use strict';
 
-const VERSAO = 'v6/';
+const VERSAO = 'v7/';
 const PREFIXO = 'bingo-familia-';
 const CACHE = PREFIXO + VERSAO;
 const ESPERA = 2500;
@@ -27,6 +27,13 @@ self.addEventListener('activate', ev => {
     for (const nome of await caches.keys()) if (nome.startsWith(PREFIXO) && nome !== CACHE) await caches.delete(nome);
     await self.clients.claim();
   })());
+});
+
+/* as falas gravadas são grandes: entram depois, sem atrasar o resto */
+self.addEventListener('message', ev => {
+  const endereco = ev.data && ev.data.guardar;
+  if (!endereco || !endereco.startsWith(raiz + VERSAO)) return;
+  ev.waitUntil(caches.open(CACHE).then(async c => { if (!(await c.match(endereco))) await c.add(endereco); }).catch(() => {}));
 });
 
 self.addEventListener('fetch', ev => {
