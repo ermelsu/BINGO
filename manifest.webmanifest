@@ -1,13 +1,13 @@
 {
-  "name": "Bingo da Família",
+  "name": "Bingo de Natal",
   "short_name": "Bingo",
   "description": "Bingo tradicional: cartelas, sorteio dos brindes e das pedras.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffc91f",
-  "theme_color": "#17206b",
+  "background_color": "#11633f",
+  "theme_color": "#0b3d2a",
   "icons": [
     { "src": "img/icone.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png" },

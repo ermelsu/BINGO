@@ -283,7 +283,7 @@
       $('espera-texto').textContent = girando ? 'Sorteando o brinde…' : brindeDe(r) ? 'O brinde já saiu!' : 'Falta sortear o brinde';
       btn.textContent = brindeDe(r) ? 'Continuar a rodada' : 'Sortear o brinde da rodada';
     } else if (fim) {
-      $('espera-texto').textContent = 'Todo brinde já tem dono!';
+      $('espera-texto').textContent = 'Todo brinde já tem dono! Feliz Natal!';
       btn.textContent = 'Colocar mais brindes';
     } else if (!restam) {
       $('espera-texto').textContent = e.brindes.length ? 'Faltam brindes' : 'Cadê os brindes?';

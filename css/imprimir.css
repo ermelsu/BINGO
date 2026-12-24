@@ -55,7 +55,7 @@
   border-right:calc(var(--u)*var(--traco)) solid var(--tinta);border-bottom:calc(var(--u)*var(--traco)) solid var(--tinta);
 }
 .folha .casa.livre{
-  background:#fff url(../img/flor-tinta.svg) center/auto 88% no-repeat;
+  background:#fff url(../img/estrela-tinta.svg) center/auto 88% no-repeat;
   -webkit-print-color-adjust:exact;print-color-adjust:exact;
 }
 .folha .casa.livre .casa__num{font-size:.34em;background:#fff;color:var(--tinta)}

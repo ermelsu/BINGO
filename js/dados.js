@@ -282,7 +282,8 @@
     var versao = inteiro(a.versao) || 1;
     if (versao <= estado.versaoAjustes) return false;
 
-    if (limpar(a.titulo)) estado.titulo = limpar(a.titulo);
+    var titulo = limpar(a.titulo);       // um nome que a pessoa escolheu no app não é trocado
+    if (titulo && (!estado.versaoAjustes || estado.titulo === estadoNovo().titulo)) estado.titulo = titulo;
     aplicarConfig(estado.config, a.config);
     if (estado.config.papel) {           // só cartela de papel: ninguém fica com cartela do app
       estado.participantes.forEach(function (p) { p.cartelas = []; });

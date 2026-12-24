@@ -6,8 +6,8 @@
    pacotes: quantos brindes numerados. Para brindes com nome, tire esta linha e use
    brindes: um por item; '3x Copo' vira três copos. */
 window.BINGO_AJUSTES = {
-  versao: 3,
-  titulo: 'Bingo da Família',
+  versao: 4,
+  titulo: 'Bingo de Natal',
   config: { papel: true, mostrarPorUma: false, padrao: 'quina' },   // cartelas de papel; vale horizontal, vertical ou diagonal
   participantes: [],
   pacotes: 20,   // brindes numerados de 1 a 20, sem nome
