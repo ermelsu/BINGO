@@ -1,4 +1,4 @@
-# Bingo da Família
+# Bingo de Natal
 
 Bingo tradicional de 75 pedras que roda direto no navegador: sorteia o brinde de cada rodada, canta as pedras em voz alta, ajuda a conferir e guarda os ganhadores. O jogo é com cartela de papel; o app só acompanha. Não precisa instalar nada.
 
@@ -13,13 +13,16 @@ Bingo tradicional de 75 pedras que roda direto no navegador: sorteia o brinde de
 ## Como usar no dia
 
 1. Abra o endereço no aparelho de quem vai cantar as pedras (de preferência um notebook ligado na TV).
-2. Em **Quem vai jogar**, escreva um nome por linha.
-3. Cole um número em cada pacote de brinde e, em **Brindes**, diga quantos são. O app sorteia só o número, sem mostrar o que tem dentro.
-4. Em **Como vai ser**, diga quantas folhas de cartela existem e quantas cada pessoa usa por rodada. O app mostra quantas rodadas dá para jogar.
-5. Clique em **Começar o bingo**. Em cada rodada sai primeiro o brinde e depois as pedras.
-6. Quando alguém gritar, clique em **Bingo! Conferir**, escolha a pessoa, digite os números que fecharam e declare quem ganhou. Vale linha horizontal, vertical ou diagonal; dá para mudar em **Como vai ser**. Quem preferir pode conferir pelo painel e declarar direto.
+2. **Pessoas:** escreva um nome por linha, ou pule. Serve só para marcar quem ganhou.
+3. **Pacotes:** cole um número em cada pacote de brinde e diga quantos são. O app sorteia só o número, sem mostrar o que tem dentro.
+4. **Começar:** toque em **Ouvir** para testar a voz e em **Começar o bingo**.
+5. Em cada rodada: **Sortear o pacote da rodada**, cada pessoa pega uma cartela, **Começar a rodada** e **Próxima pedra**. As cinco pedras anteriores ficam na tela e o painel mostra todas.
+6. Quando alguém gritar, toque em **Bingo! Conferir** e digite só os números que fecharam. O app não conhece as cartelas: ele diz se os números saíram. Veja na folha se estão alinhados, toque em **Escolher quem ganhou** e no nome da pessoa.
+7. Alarme falso: **Não fechou, continuar a rodada**. Marcou a pessoa errada: **Foi engano, voltar para a rodada**. Nada se perde.
 
-Tudo fica guardado no aparelho de quem canta. Se a página fechar, é só abrir de novo no mesmo aparelho e navegador: a rodada continua de onde parou. Antes de começar, use **Salvar cópia** para ter uma reserva.
+Vale linha horizontal, vertical ou diagonal; dá para mudar em **Mais opções**.
+
+Tudo fica guardado no aparelho de quem canta. Se a página fechar, é só abrir de novo no mesmo aparelho e navegador: a rodada continua de onde parou.
 
 ## Atalhos do teclado
 
@@ -35,4 +38,8 @@ Tudo fica guardado no aparelho de quem canta. Se a página fechar, é só abrir 
 
 - Quem já abriu a página uma vez com internet consegue abrir de novo sem ela, no mesmo endereço.
 - Plano B: copie a pasta do projeto para o computador e abra o `index.html` com dois cliques. Funciona sem internet.
-- O que foi preparado em um endereço ou aparelho não aparece no outro sozinho. Para levar, use **Salvar cópia** e depois **Abrir cópia**.
+- O que foi preparado em um endereço ou aparelho não aparece no outro sozinho. Para levar, use **Salvar cópia** e depois **Abrir cópia**, em **Mais opções**.
+
+## Para mudar o app
+
+A versão em uso fica na pasta `v6`. Para publicar uma mudança, copie a pasta para `v7` e troque o número em `index.html` e `sw.js`. Assim ninguém recebe metade de uma versão e metade da outra. As pastas `js` e `css` da raiz, `cartela.html` e `imprimir.html` são da versão anterior e podem ser apagadas depois da festa.
