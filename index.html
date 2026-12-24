@@ -33,7 +33,7 @@
       <form class="linha-form" id="form-gente"><textarea id="campo-gente" rows="2" placeholder="Um nome por linha" aria-label="Nomes dos participantes"></textarea><button class="btn btn--principal">Adicionar</button></form>
       <ul class="lista" id="lista-gente"></ul>
       <p class="vazio" id="vazio-gente">Escreva os nomes e cada pessoa já recebe uma cartela.</p>
-      <div class="acoes"><a class="btn btn--leve" id="btn-imprimir" href="imprimir.html">Imprimir cartelas</a></div>
+      <div class="acoes" id="acoes-gente"><a class="btn btn--leve" id="btn-imprimir" href="imprimir.html">Imprimir cartelas</a></div>
     </div>
     <div class="bloco bloco--brindes">
       <h2>Brindes <span class="selo" id="total-brindes">0</span></h2>
@@ -45,11 +45,16 @@
       <h2>Como vai ser</h2>
       <label class="campo">Nome do bingo <input id="cfg-titulo" type="text" maxlength="40"></label>
       <label class="campo">Ganha quem fechar <select id="cfg-padrao"></select></label>
+      <div class="conta" id="conta-folhas" hidden>
+        <label class="campo">Folhas de cartela <input id="cfg-folhas" type="number" inputmode="numeric" min="0" max="9999"></label>
+        <label class="campo">Cartelas por pessoa <input id="cfg-porpessoa" type="number" inputmode="numeric" min="1" max="20"></label>
+        <p class="aviso" id="conta-rodadas"></p>
+      </div>
       <label class="campo">Segundos entre pedras no automático <input id="cfg-intervalo" type="number" min="3" max="30"></label>
       <label class="campo">Voz <select id="cfg-voz"></select></label>
       <label class="chave"><input id="cfg-som" type="checkbox"> Efeitos de som</label>
       <label class="chave"><input id="cfg-frases" type="checkbox"> Bordões tradicionais</label>
-      <label class="chave"><input id="cfg-poruma" type="checkbox"> Avisar quando alguém estiver por uma</label>
+      <label class="chave" id="campo-poruma"><input id="cfg-poruma" type="checkbox"> Avisar quando alguém estiver por uma</label>
       <div class="acoes"><button class="btn btn--leve" id="btn-exportar" type="button">Salvar cópia</button><button class="btn btn--leve" id="btn-importar" type="button">Abrir cópia</button><button class="btn btn--leve" id="btn-zerar-rodadas" type="button">Recomeçar rodadas</button><button class="btn btn--perigo" id="btn-zerar" type="button">Apagar tudo</button></div>
       <input id="arquivo" type="file" accept="application/json" hidden>
     </div>
@@ -114,7 +119,7 @@
   <header class="janela__topo"><h2>Desempate na pedra maior</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
   <p class="ajuda" id="empate-ajuda">Marque quem fechou junto. Cada um recebe uma pedra e a maior leva o brinde.</p>
   <ul class="lista" id="lista-empate"></ul>
-  <form class="linha-form" id="form-empate"><input id="campo-empate" type="text" maxlength="40" autocomplete="off" placeholder="Colocar outra pessoa" aria-label="Nome de outra pessoa no empate"><button class="btn btn--leve">Colocar</button></form>
+  <form class="linha-form" id="form-empate"><input id="campo-empate" type="text" maxlength="40" autocomplete="off" placeholder="Colocar outra pessoa" aria-label="Nome de outra pessoa no empate" list="nomes"><button class="btn btn--leve">Colocar</button></form>
   <div class="acoes"><button class="btn btn--principal" id="btn-desempatar" type="button">Tirar as pedras</button></div>
 </dialog>
 
@@ -141,7 +146,7 @@
   <header class="janela__topo"><h2>Ajustes avançados</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
   <label class="chave"><input id="esp-ativa" type="checkbox"> Ligado</label>
   <label class="campo">Rodada <input id="esp-rodada" type="number" min="1"></label>
-  <label class="campo">Cartela <select id="esp-cartela"></select></label>
+  <label class="campo" id="esp-campo-cartela">Cartela <select id="esp-cartela"></select></label>
   <label class="campo" id="esp-campo-numero" hidden>Número da cartela <input id="esp-numero" type="number" inputmode="numeric" min="1" max="999"></label>
   <button class="btn btn--leve" id="esp-papel" type="button">Digitar cartela de papel</button>
   <label class="campo">Brinde <select id="esp-brinde"></select></label>
@@ -162,6 +167,7 @@
   <p id="confirmar-texto"></p>
   <div class="acoes"><button class="btn btn--principal" id="confirmar-sim" type="button">Confirmar</button><button class="btn btn--leve" id="confirmar-nao" data-fechar type="button">Voltar</button></div>
 </dialog>
+<datalist id="nomes"></datalist>
 <div class="recado" id="recado" role="status" hidden></div>
 
 <script src="js/ajustes.js"></script>

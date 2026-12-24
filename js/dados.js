@@ -72,7 +72,7 @@
     return {
       versao: VERSAO,
       titulo: 'Bingo da Família',
-      config: { padrao: 'cheia', voz: true, vozNome: null, frases: true, som: true, intervalo: 7, mostrarPorUma: true },
+      config: { padrao: 'cheia', voz: true, vozNome: null, frases: true, som: true, intervalo: 7, mostrarPorUma: true, papel: false, folhas: 300, porPessoa: 1 },
       participantes: [],
       brindes: [],
       rodadas: [],
@@ -159,7 +159,7 @@
   function aplicarConfig(config, parcial) {
     if (!parcial || typeof parcial !== 'object') return;
     if (padraoValido(parcial.padrao)) config.padrao = parcial.padrao;
-    ['voz', 'frases', 'som', 'mostrarPorUma'].forEach(function (k) {
+    ['voz', 'frases', 'som', 'mostrarPorUma', 'papel'].forEach(function (k) {
       if (parcial[k] !== undefined && parcial[k] !== null) config[k] = !!parcial[k];
     });
     if (parcial.vozNome !== undefined) config.vozNome = parcial.vozNome ? String(parcial.vozNome) : null;
@@ -167,6 +167,9 @@
     if (parcial.intervalo !== undefined && parcial.intervalo !== null && isFinite(s) && s > 0) {
       config.intervalo = Math.min(60, Math.max(2, s));
     }
+    var folhas = inteiro(parcial.folhas), cada = inteiro(parcial.porPessoa);
+    if (folhas !== null && folhas >= 0) config.folhas = Math.min(9999, folhas);
+    if (cada !== null && cada >= 1) config.porPessoa = Math.min(20, cada);
   }
 
   function lerGanhador(g) {
@@ -281,6 +284,10 @@
 
     if (limpar(a.titulo)) estado.titulo = limpar(a.titulo);
     aplicarConfig(estado.config, a.config);
+    if (estado.config.papel) {           // só cartela de papel: ninguém fica com cartela do app
+      estado.participantes.forEach(function (p) { p.cartelas = []; });
+      if (estado.especial.cartela && estado.especial.cartela.tipo === 'n') estado.especial.cartela = null;
+    }
 
     var gente = (Array.isArray(a.participantes) ? a.participantes : []).map(function (p) {
       if (typeof p === 'string') return { nome: limpar(p), cartelas: null };
@@ -307,7 +314,7 @@
       });
     });
     estado.participantes.forEach(function (p) {
-      if (!p.cartelas.length) { var n = proximaLivre(false); if (n) p.cartelas.push({ tipo: 'n', numero: n }); }
+      if (!p.cartelas.length && !estado.config.papel) { var n = proximaLivre(false); if (n) p.cartelas.push({ tipo: 'n', numero: n }); }
     });
 
     var tem = {};
@@ -461,7 +468,7 @@
     garantir();
     var nomes = (Array.isArray(entrada) ? entrada : String(entrada || '').split(/[\n\r,;]+/)).map(limpar).filter(Boolean);
     var novos = nomes.map(function (nome) {
-      var n = proximaLivre(true);
+      var n = estado.config.papel ? null : proximaLivre(true);
       var p = { id: novoId('p'), nome: nome.slice(0, 40), cartelas: n ? [{ tipo: 'n', numero: n }] : [] };
       estado.participantes.push(p);
       return p;
@@ -919,7 +926,10 @@
     var dono = donoDaRef(esp.cartela);
     var quem = 'cartela ' + cartela.rotulo + (dono ? ', de ' + dono.nome : '');
     var Quem = 'C' + quem.slice(1);
-    var semDono = dono ? '' : ' Atenção: essa cartela não está com ninguém da lista.';
+    var papel = estado.config.papel;
+    var semDono = dono || papel ? '' : ' Atenção: essa cartela não está com ninguém da lista.';
+    var padrao = r ? r.padrao : estado.config.padrao;
+    if (papel && padrao !== 'cheia') semDono += ' Atenção: com cartela de papel, use "Cartela cheia". Nas outras formas alguém pode fechar antes.';
     var brinde = achar(estado.brindes, esp.brindeId);
 
     if (r && r.status === 'andamento' && r.especial) return statusValendo(r, cartela, quem, semDono, brinde, resposta, problema);
@@ -955,7 +965,7 @@
     if (precisa > livres) {
       texto += ' Atenção: há ' + plural(livres, 'brinde', 'brindes') + ' para ' + plural(precisa, 'rodada', 'rodadas') + ' até lá.';
     }
-    return resposta('armada', texto, true);
+    return resposta('armada', texto, !papel || padrao === 'cheia');
   }
 
   function statusValendo(r, cartela, quem, semDono, brinde, resposta, problema) {
@@ -1003,7 +1013,33 @@
     };
     if (esp.min !== null) pedido.min = esp.min;
     if (esp.max !== null) pedido.max = esp.max;
-    return motor().simularEspecial(pedido);
+    return estado.config.papel ? simularPapel(pedido) : motor().simularEspecial(pedido);
+  }
+
+  /* as cartelas de papel dos outros não estão aqui: testa contra cartelas sorteadas, uma mesa diferente por vez */
+  function simularPapel(pedido) {
+    var mesa = Math.max(20, estado.participantes.length) * estado.config.porPessoa;
+    var s = { vezes: 300, vitorias: 0, menor: null, maior: null };
+    for (var i = 0; i < s.vezes; i++) {
+      var res = motor().ordemEspecial(pedido);
+      var vez = motor().conferir(pedido.vencedora, res.ordem, pedido.padrao).pedraVitoria;
+      var antes = false;
+      for (var k = 1; k < mesa && !antes; k++) {
+        var c = resolverRef({ tipo: 'n', numero: 1 + aleatorio(MAX_CARTELA) });
+        antes = motor().conferir(c, res.ordem.slice(0, vez), pedido.padrao).ganhou;
+      }
+      if (!antes) s.vitorias++;
+      if (s.menor === null || vez < s.menor) s.menor = vez;
+      if (s.maior === null || vez > s.maior) s.maior = vez;
+    }
+    return s;
+  }
+
+  /* quantas rodadas as folhas de papel aguentam */
+  function rodadasPossiveis() {
+    garantir();
+    var c = estado.config, porRodada = estado.participantes.length * c.porPessoa;
+    return porRodada ? Math.floor(c.folhas / porRodada) : null;
   }
 
   /* ---------- links ---------- */
@@ -1106,7 +1142,7 @@
     sortearPedra: sortearPedra, desfazerPedra: desfazerPedra, sorteadas: sorteadas, rodadaAtual: rodadaAtual,
     resolverRef: resolverRef, buscarCartela: buscarCartela, situacao: situacao, porUma: porUma,
     encerrarRodada: encerrarRodada, cancelarRodada: cancelarRodada,
-    configurarEspecial: configurarEspecial, statusEspecial: statusEspecial, simularEspecial: simularEspecial,
+    configurarEspecial: configurarEspecial, statusEspecial: statusEspecial, simularEspecial: simularEspecial, rodadasPossiveis: rodadasPossiveis,
     linkDaCartela: linkDaCartela, lerLink: lerLink, exportar: exportar, importar: importar,
     zerarRodadas: zerarRodadas, zerarTudo: zerarTudo,
     /* o aparelho está guardando? foi preciso usar a cópia de segurança? */

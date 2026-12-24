@@ -451,6 +451,12 @@ button.casa:active{background:#ffe89a}
 .resultado--nao .resultado__texto{color:var(--cor-b)}
 .resultado>.acoes,.resultado>.campo{grid-column:2;align-content:start;align-self:start}
 .resultado>.acoes .btn{flex:1 1 100%}
+.lidos{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.lido{position:relative;padding:0;border:0;background:none;min-width:44px;min-height:44px;display:grid;place-items:center}
+.lido--fora{opacity:.75}
+.lido--fora::after{content:"";position:absolute;left:0;right:0;top:50%;height:5px;margin-top:-3px;background:var(--cor-b);transform:rotate(-45deg);border-radius:3px}
+.conta{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:end}
+.conta .aviso{grid-column:1/-1;margin:0}
 
 .lista--empate .pedra,#lista-empate .pedra{--d:76px;margin:6px}
 .item--fechou{background:#fff0b8;box-shadow:0 0 0 6px #fff0b8}

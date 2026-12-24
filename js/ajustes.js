@@ -5,8 +5,9 @@
    participantes: ['Maria', 'João']  ou  [{ nome: 'Maria', cartelas: [12] }]
    brindes: um por item; '3x Copo' vira três copos. */
 window.BINGO_AJUSTES = {
-  versao: 1,
+  versao: 2,
   titulo: 'Bingo da Família',
+  config: { papel: true, mostrarPorUma: false },   // só cartelas de papel, folhas de bloco
   participantes: [],
   brindes: ['Chinela', 'Conjunto de copos'],
   especial: null

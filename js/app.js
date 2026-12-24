@@ -47,6 +47,7 @@
   const proximoNumero = () => { const r = aberta(); return r ? r.numero : E().rodadas.reduce((m, x) => Math.max(m, x.numero), 0) + 1; };
   const nomePadrao = p => (M.PADROES[p] || M.PADROES.cheia).nome;
   const rotuloDe = ref => { try { return D.resolverRef(ref).rotulo; } catch (e) { return '?'; } };
+  const soPapel = () => !!E().config.papel;
   const ehPapel = ref => !!ref && ref.tipo === 'x';
   const nomeCartela = ref => {
     const r = rotuloDe(ref);
@@ -164,7 +165,14 @@
     $('vazio-gente').hidden = e.participantes.length > 0;
     $('vazio-brindes').hidden = e.brindes.length > 0;
 
+    const papel = soPapel();
+    $('acoes-gente').hidden = $('campo-poruma').hidden = papel;
+    $('conta-folhas').hidden = !papel;
+    if (papel) $('vazio-gente').textContent = 'Escreva os nomes de quem vai jogar, para marcar quem ganhou.';
+    trocar($('nomes'), e.participantes.map(p => el('option', { value: p.nome })));
+
     trocar($('lista-gente'), e.participantes.map(p => {
+      if (papel) return item(p.nome, '', [botao('Remover', () => removerPessoa(p.id), 'Remover ' + p.nome)]);
       const extra = p.cartelas.length
         ? (p.cartelas.length === 1 ? nomeCartela(p.cartelas[0]) : p.cartelas.map(nomeCartela).join(', '))
         : 'Sem cartela';
@@ -189,11 +197,23 @@
     por('cfg-titulo', 'value', e.titulo);
     por('cfg-padrao', 'value', c.padrao);
     por('cfg-intervalo', 'value', c.intervalo);
+    por('cfg-folhas', 'value', c.folhas);
+    por('cfg-porpessoa', 'value', c.porPessoa);
+    if (papel) contarRodadas();
     por('cfg-voz', 'value', c.voz === false ? 'nao' : (c.vozNome || ''));
     $('cfg-som').checked = c.som !== false;
     $('cfg-frases').checked = !!c.frases;
     $('cfg-poruma').checked = !!c.mostrarPorUma;
     $('btn-ir-jogar').textContent = aberta() ? 'Voltar para a rodada' : e.rodadas.length ? 'Continuar o bingo' : 'Começar o bingo';
+  }
+
+  function contarRodadas() {
+    const e = E(), n = D.rodadasPossiveis(), gente = e.participantes.length, brindes = e.brindes.length;
+    if (n == null) return aviso('conta-rodadas', 'Coloque os nomes para saber quantas rodadas as folhas dão.');
+    const conta = 'Com ' + plural(gente, 'pessoa', 'pessoas') + ', as folhas dão para ' + plural(n, 'rodada', 'rodadas') + '.';
+    const lista = brindes > n ? ' Há ' + brindes + ' brindes: ' + (brindes - n === 1 ? 'fica 1 sem rodada.' : 'ficam ' + (brindes - n) + ' sem rodada.')
+      : brindes < n ? ' Há ' + plural(brindes, 'brinde', 'brindes') + ' na lista.' : ' É a conta certa para os brindes.';
+    aviso('conta-rodadas', conta + lista, brindes > n ? 'erro' : 'ok');
   }
 
   /* ---------- pintar: mesa ---------- */
@@ -228,7 +248,8 @@
 
     document.body.dataset.mesa = joga ? 'andamento' : 'espera';
     $('espera').hidden = joga;
-    $('rodada-nome').textContent = fim ? 'Fim do bingo' : 'Rodada ' + proximoNumero();
+    const total = feitas.length + (r ? 1 : 0) + restam;
+    $('rodada-nome').textContent = fim ? 'Fim do bingo' : 'Rodada ' + proximoNumero() + (soPapel() && total >= proximoNumero() ? ' de ' + total : '');
     const mostraBrinde = !!r && !!brindeDe(r) && !girando;
     $('linha-brinde').hidden = !mostraBrinde;
     $('rodada-brinde').textContent = mostraBrinde ? nomeBrinde(r) : '';
@@ -441,9 +462,9 @@
     return 'Papel ' + (maior + 1);
   }
   const SEM_DONO = 'ninguem';
-  function abrirPapel(donos, aoSalvar) {
+  function abrirPapel(donos, aoSalvar, numeros) {
     aoSalvarPapel = aoSalvar;
-    camposPapel.forEach(i => { i.value = ''; i.removeAttribute('aria-invalid'); });
+    camposPapel.forEach((i, k) => { i.value = numeros ? numeros[k] : ''; i.removeAttribute('aria-invalid'); });
     aviso('papel-aviso', '');
     $('papel-campo-dono').hidden = !donos;
     trocar($('papel-dono'), donos ? [
@@ -481,7 +502,7 @@
       $('papel-dono').focus();
       return;
     }
-    const r = aoSalvarPapel({ tipo: 'x', numeros: ns, rotulo: proximoPapel() }, dono === SEM_DONO ? '' : dono);
+    const r = aoSalvarPapel({ tipo: 'x', numeros: ns, rotulo: soPapel() ? 'escolhida' : proximoPapel() }, dono === SEM_DONO ? '' : dono);
     if (!mostrarErro(r, 'papel-aviso')) fecharJanela('janela-papel');
   });
 
@@ -542,6 +563,8 @@
     ev.target.value = n;
     D.setConfig({ intervalo: n });
   });
+  $('cfg-folhas').addEventListener('input', ev => { if (ev.target.value !== '') D.setConfig({ folhas: Math.max(0, Math.round(Number(ev.target.value)) || 0) }); });
+  $('cfg-porpessoa').addEventListener('input', ev => { if (Number(ev.target.value) >= 1) D.setConfig({ porPessoa: Math.round(Number(ev.target.value)) }); });
   $('cfg-voz').addEventListener('change', ev => {
     const v = ev.target.value;
     D.setConfig(v === 'nao' ? { voz: false } : { voz: true, vozNome: v });
@@ -580,13 +603,13 @@
     else { pararAuto(); pintar(); recado('Cópia aberta.'); }
   });
   $('btn-zerar-rodadas').addEventListener('click', async () => {
-    if (!await confirmar('Recomeçar do zero as rodadas? As pessoas, as cartelas e os brindes continuam. Os ganhadores somem.', 'Recomeçar rodadas', true)) return;
+    if (!await confirmar('Recomeçar do zero as rodadas? As pessoas e os brindes continuam. Os ganhadores somem.', 'Recomeçar rodadas', true)) return;
     pararAuto();
     D.zerarRodadas();
     recado('Pronto. O bingo volta para a rodada 1.');
   });
   $('btn-zerar').addEventListener('click', async () => {
-    if (!await confirmar('Apagar tudo? Somem as pessoas, as cartelas, os ganhadores e os brindes que você colocou. A lista de brindes volta para a do começo.', 'Apagar tudo', true)) return;
+    if (!await confirmar('Apagar tudo? Somem as pessoas, os ganhadores e os brindes que você colocou. A lista de brindes volta para a do começo.', 'Apagar tudo', true)) return;
     pararAuto();
     D.zerarTudo();
     recado('Pronto. O bingo voltou para o começo.');
@@ -784,7 +807,9 @@
     $('resultado').hidden = true;
     $('form-conferir').hidden = false;
     $('lista-conferir').hidden = false;
-    $('conferir-extra').hidden = false;
+    $('conferir-extra').hidden = soPapel();
+    $('campo-conferir').placeholder = soPapel() ? 'Quem gritou bingo?' : 'Nome ou número da cartela';
+    $('campo-conferir').setAttribute('aria-label', $('campo-conferir').placeholder);
     $('campo-conferir').value = '';
     pintarListaConferir();
     if (!matchMedia('(pointer: coarse)').matches) $('campo-conferir').focus();
@@ -808,7 +833,59 @@
     return achadas;
   }
   const nomeRotulo = r => (/^\d+$/.test(r) ? 'Cartela ' + r : r);
+  /* cartela de papel: escolhe a pessoa e digita os números lidos na folha */
+  function listaPapel() {
+    const texto = $('campo-conferir').value.trim(), t = semAcento(texto);
+    const nomes = E().participantes.map(p => p.nome).filter(n => semAcento(n).includes(t));
+    if (texto && !nomes.some(n => semAcento(n) === t)) nomes.push(texto);
+    return nomes;
+  }
+  let lidos = [];
+  function conferirPapel(nome) {
+    lidos = [];
+    conferida = { nome, rotulo: '', cartela: null, resultado: null };
+    const campo = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '2', id: 'campo-lido', placeholder: 'Número', 'aria-label': 'Número lido na cartela' });
+    const ler = () => { const n = Number(campo.value); campo.value = ''; if (n >= 1 && n <= 75 && !lidos.includes(n)) { lidos.push(n); if (!D.sorteadas().includes(n)) voz('tocar', 'erro'); } pintarLidos(); };
+    campo.addEventListener('input', () => {
+      campo.value = campo.value.replace(/\D/g, '').slice(0, 2);
+      if (campo.value.length === 2 || Number(campo.value) > 7) ler();
+    });
+    const form = el('form', { classe: 'linha-form', onsubmit: ev => { ev.preventDefault(); if (campo.value) ler(); campo.focus(); } }, [campo, el('button', { classe: 'btn btn--leve', texto: 'Conferir número' })]);
+    trocar($('resultado-cartela'), [form, el('div', { classe: 'lidos', id: 'lidos' })]);
+    $('campo-dono').hidden = true;
+    $('btn-declarar').hidden = $('btn-empate').hidden = $('btn-seguir').hidden = $('btn-outra').hidden = false;
+    $('btn-seguir').textContent = 'Não fechou, continuar';
+    $('btn-seguir').className = 'btn btn--leve';
+    $('btn-outra').textContent = 'Outra pessoa';
+    pintarLidos();
+    abrirResultado();
+    campo.focus();
+  }
+  function pintarLidos() {
+    const saiu = new Set(D.sorteadas()), r = aberta();
+    const fora = lidos.filter(n => !saiu.has(n)), certos = lidos.length - fora.length;
+    const cheia = r && r.padrao === 'cheia', fechou = cheia && certos >= 24 && !fora.length;
+    trocar($('lidos'), lidos.map(n => {
+      const b = el('button', { type: 'button', classe: 'lido' + (saiu.has(n) ? '' : ' lido--fora'), 'aria-label': n + (saiu.has(n) ? ', já saiu' : ', não saiu') + '. Tocar para tirar', onclick: () => { lidos = lidos.filter(x => x !== n); pintarLidos(); $('campo-lido').focus(); } }, [pedra(n, 'mini')]);
+      return b;
+    }));
+    $('resultado-texto').textContent = fechou ? 'Bingo! ' + conferida.nome + ' fechou.'
+      : fora.length ? (fora.length === 1 ? 'O ' + fora[0] + ' ainda não saiu.' : 'Ainda não saíram: ' + fora.join(', ') + '.')
+      : lidos.length ? (cheia ? certos + ' de 24 certos' : plural(certos, 'número certo', 'números certos'))
+      : conferida.nome + ' gritou bingo! Confira os números da cartela.';
+    $('resultado').classList.toggle('resultado--ok', fechou);
+    $('resultado').classList.toggle('resultado--nao', fora.length > 0);
+  }
   function pintarListaConferir() {
+    if (soPapel()) {
+      const nomes = listaPapel();
+      trocar($('lista-conferir'), nomes.length ? nomes.map(n => {
+        const li = item(n, '', [botao('Conferir', null, 'Conferir a cartela de ' + n)]);
+        li.addEventListener('click', () => conferirPapel(n));
+        return li;
+      }) : [el('li', { classe: 'vazio', texto: 'Escreva o nome de quem gritou bingo.' })]);
+      return;
+    }
     const texto = $('campo-conferir').value;
     const lista = acharCartelas(texto);
     trocar($('lista-conferir'), lista.length ? lista.map(s => {
@@ -823,6 +900,7 @@
   $('campo-conferir').addEventListener('input', pintarListaConferir);
   $('form-conferir').addEventListener('submit', ev => {
     ev.preventDefault();
+    if (soPapel()) { const n = $('campo-conferir').value.trim() && listaPapel(); if (n && n.length) conferirPapel(n[0]); return; }
     const l = $('campo-conferir').value.trim() ? acharCartelas($('campo-conferir').value) : [];
     if (l.length) mostrarResultado(l[0]);
   });
@@ -1066,6 +1144,8 @@
     if (avulsa && ehPapel(s.cartela)) opcoes.push({ v: valor(s.cartela), t: nomeCartela(s.cartela) });
     trocar($('esp-cartela'), [el('option', { value: '', texto: 'Escolha a cartela' }), ...opcoes.map(o => el('option', { value: o.v, texto: o.t })), el('option', { value: NUMERO, texto: 'Outro número…' })]);
     const porNumero = avulsa && !ehPapel(s.cartela);
+    $('esp-campo-cartela').hidden = soPapel();
+    if (soPapel()) $('esp-papel').textContent = ehPapel(s.cartela) ? 'Ver ou corrigir a cartela' : 'Digitar os números da cartela';
     $('esp-cartela').value = atual ? atual.v : porNumero ? NUMERO : avulsa ? valor(s.cartela) : '';
     $('esp-campo-numero').hidden = !porNumero;
     $('esp-numero').value = porNumero ? s.cartela.numero : '';
@@ -1112,7 +1192,11 @@
     gravarEspecial({ ativa: true, rodada: proximoNumero() });
     preencherEspecial();
   });
-  $('esp-papel').addEventListener('click', () => abrirPapel(E().participantes, (ref, donoId) => {
+  $('esp-papel').addEventListener('click', () => soPapel() ? abrirPapel(null, ref => {
+    D.configurarEspecial({ cartela: ref });
+    preencherEspecial();
+    return { ok: true };
+  }, E().especial.cartela && E().especial.cartela.numeros) : abrirPapel(E().participantes, (ref, donoId) => {
     if (donoId) {
       const r = usarCartela(E().participantes.find(p => String(p.id) === donoId).id, 0, ref);
       if (r && r.ok === false) return r;
@@ -1130,7 +1214,7 @@
     try {
       const s = D.simularEspecial();
       if (!s || !s.vezes) aviso('esp-status', (s && (s.erro || s.motivo)) || 'Não deu para testar.', 'erro');
-      else aviso('esp-status', s.vitorias + ' de ' + s.vezes + ', fechando entre a pedra ' + s.menor + ' e a ' + s.maior + '.', s.vitorias === s.vezes ? 'ok' : 'erro');
+      else aviso('esp-status', s.vitorias + ' de ' + s.vezes + ', fechando entre a pedra ' + s.menor + ' e a ' + s.maior + '.', s.vitorias >= s.vezes * 0.99 ? 'ok' : 'erro');
     } catch (e) { aviso('esp-status', 'Não deu para testar.', 'erro'); }
     b.disabled = false;
   });

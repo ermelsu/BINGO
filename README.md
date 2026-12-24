@@ -1,6 +1,6 @@
 # Bingo da Família
 
-Bingo tradicional de 75 pedras que roda direto no navegador: sorteia o brinde de cada rodada, canta as pedras em voz alta, confere as cartelas e guarda os ganhadores. Não precisa instalar nada.
+Bingo tradicional de 75 pedras que roda direto no navegador: sorteia o brinde de cada rodada, canta as pedras em voz alta, ajuda a conferir e guarda os ganhadores. O jogo é com cartela de papel; o app só acompanha. Não precisa instalar nada.
 
 ## Como colocar no ar (GitHub Pages)
 
@@ -13,11 +13,11 @@ Bingo tradicional de 75 pedras que roda direto no navegador: sorteia o brinde de
 ## Como usar no dia
 
 1. Abra o endereço no aparelho de quem vai cantar as pedras (de preferência um notebook ligado na TV).
-2. Em **Quem vai jogar**, escreva um nome por linha. Cada pessoa já recebe uma cartela.
+2. Em **Quem vai jogar**, escreva um nome por linha.
 3. Em **Brindes**, escreva um por linha. `3x Copo` vira três copos.
-4. Entregue as cartelas: imprima todas ou mostre o QR code de cada pessoa para abrir no celular dela.
+4. Em **Como vai ser**, diga quantas folhas de cartela existem e quantas cada pessoa usa por rodada. O app mostra quantas rodadas dá para jogar.
 5. Clique em **Começar o bingo**. Em cada rodada sai primeiro o brinde e depois as pedras.
-6. Quando alguém gritar, clique em **Bingo! Conferir**, escolha a cartela e declare quem ganhou.
+6. Quando alguém gritar, clique em **Bingo! Conferir**, escolha a pessoa, digite os números da cartela dela e declare quem ganhou. Quem preferir pode conferir pelo painel e declarar direto.
 
 Tudo fica guardado no aparelho de quem canta. Se a página fechar, é só abrir de novo no mesmo aparelho e navegador: a rodada continua de onde parou. Antes de começar, use **Salvar cópia** para ter uma reserva.
 
@@ -34,5 +34,5 @@ Tudo fica guardado no aparelho de quem canta. Se a página fechar, é só abrir 
 ## Se a internet cair
 
 - Quem já abriu a página uma vez com internet consegue abrir de novo sem ela, no mesmo endereço.
-- Plano B: copie a pasta do projeto para o computador e abra o `index.html` com dois cliques. Funciona sem internet. Nesse caso use as cartelas impressas, porque o QR code só abre pelo endereço da internet.
+- Plano B: copie a pasta do projeto para o computador e abra o `index.html` com dois cliques. Funciona sem internet.
 - O que foi preparado em um endereço ou aparelho não aparece no outro sozinho. Para levar, use **Salvar cópia** e depois **Abrir cópia**.
