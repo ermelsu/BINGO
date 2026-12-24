@@ -14,10 +14,10 @@ Bingo tradicional de 75 pedras que roda direto no navegador: sorteia o brinde de
 
 1. Abra o endereço no aparelho de quem vai cantar as pedras (de preferência um notebook ligado na TV).
 2. Em **Quem vai jogar**, escreva um nome por linha.
-3. Em **Brindes**, escreva um por linha. `3x Copo` vira três copos.
+3. Cole um número em cada pacote de brinde e, em **Brindes**, diga quantos são. O app sorteia só o número, sem mostrar o que tem dentro.
 4. Em **Como vai ser**, diga quantas folhas de cartela existem e quantas cada pessoa usa por rodada. O app mostra quantas rodadas dá para jogar.
 5. Clique em **Começar o bingo**. Em cada rodada sai primeiro o brinde e depois as pedras.
-6. Quando alguém gritar, clique em **Bingo! Conferir**, escolha a pessoa, digite os números da cartela dela e declare quem ganhou. Quem preferir pode conferir pelo painel e declarar direto.
+6. Quando alguém gritar, clique em **Bingo! Conferir**, escolha a pessoa, digite os números que fecharam e declare quem ganhou. Vale linha horizontal, vertical ou diagonal; dá para mudar em **Como vai ser**. Quem preferir pode conferir pelo painel e declarar direto.
 
 Tudo fica guardado no aparelho de quem canta. Se a página fechar, é só abrir de novo no mesmo aparelho e navegador: a rodada continua de onde parou. Antes de começar, use **Salvar cópia** para ter uma reserva.
 

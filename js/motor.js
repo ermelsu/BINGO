@@ -12,7 +12,7 @@
     coluna: { nome: 'Coluna', descricao: 'Ganha quem completar uma coluna em pé, qualquer uma.' },
     diagonal: { nome: 'Diagonal', descricao: 'Ganha quem completar uma das duas diagonais.' },
     cantos: { nome: 'Quatro cantos', descricao: 'Ganha quem marcar os quatro cantos da cartela.' },
-    quina: { nome: 'Quina', descricao: 'Ganha quem completar uma linha, uma coluna ou uma diagonal.' }
+    quina: { nome: 'Horizontal, vertical ou diagonal', descricao: 'Ganha quem completar uma linha, uma coluna ou uma diagonal.' }
   };
 
   // Em qual pedra a ordem especial costuma completar, por padrão de vitória.
@@ -514,6 +514,50 @@
     return r;
   }
 
+  /* Para quando as outras cartelas são de papel e o app não sabe os números delas (padrão quina).
+     A cartela especial fecha uma coluna; até lá uma letra inteira não sai, então nenhuma linha
+     deitada ou diagonal fecha, e nas outras letras saem pedras de menos para fechar coluna. */
+  function ordemEspecialPapel(op) {
+    op = op || {};
+    if (!op.vencedora || !op.vencedora.grade || padraoValido(op.padrao) !== 'quina') return ordemEspecial(op);
+    var prefixo = limparPrefixo(op.prefixo), k = prefixo.length;
+    var pos = posicoesDe(prefixo), grade = op.vencedora.grade;
+    var letra = function (n) { return Math.floor((n - 1) / 15); };
+    var sairam = [0, 0, 0, 0, 0];
+    prefixo.forEach(function (n) { sairam[letra(n)]++; });
+    var teto = [4, 4, 3, 4, 4];
+    var laterais = [0, 1, 3, 4], pares = [];
+    laterais.forEach(function (x) {
+      var falta = grade.map(function (l) { return l[x]; }).filter(function (n) { return !pos[n]; });
+      if (!falta.length || sairam[x] - (5 - falta.length) > 1) return;
+      laterais.forEach(function (y) {
+        if (y === x || sairam[y]) return;
+        var cabe = [0, 1, 2, 3, 4].every(function (c) { return c === x || c === y || sairam[c] <= teto[c]; });
+        if (cabe) pares.push({ x: x, y: y, falta: falta });
+      });
+    });
+    if (!pares.length) return ordemEspecial(op);   // já saiu pedra demais: fica no jeito comum
+
+    var par = pares[acaso(pares.length)], ela = embaralharLista(par.falta.slice()), seguras = [];
+    [0, 1, 2, 3, 4].forEach(function (c) {
+      if (c === par.x || c === par.y) return;
+      var livres = todas().filter(function (n) { return letra(n) === c && !pos[n]; });
+      seguras = seguras.concat(embaralharLista(livres).slice(0, teto[c] - sairam[c]));
+    });
+    embaralharLista(seguras);
+    var min = limite(op.min) || 11, max = Math.max(min, limite(op.max) || 14);
+    var vez = Math.max(entre(min, max), k + ela.length + Math.min(2, seguras.length));
+    var antes = Math.max(0, Math.min(seguras.length, vez - k - ela.length));
+    var ultima = ela.pop();
+    var ordem = prefixo.concat(embaralharLista(ela.concat(seguras.slice(0, antes))), [ultima], seguras.slice(antes));
+    var ja = posicoesDe(ordem);
+    var resto = embaralharLista(todas().filter(function (n) { return !ja[n]; }));
+    // depois dela, a letra que faltava ainda espera duas pedras
+    var outrasLetras = resto.filter(function (n) { return letra(n) !== par.y; }).slice(0, 2);
+    ordem = ordem.concat(outrasLetras, resto.filter(function (n) { return outrasLetras.indexOf(n) < 0; }));
+    return { ordem: ordem, pedraVitoria: conferir(op.vencedora, ordem, 'quina').pedraVitoria, garantida: true };
+  }
+
   var BingoMotor = {
     LETRAS: LETRAS,
     PADROES: PADROES,
@@ -524,6 +568,7 @@
     conferir: conferir,
     embaralhar: embaralhar,
     ordemEspecial: ordemEspecial,
+    ordemEspecialPapel: ordemEspecialPapel,
     simularEspecial: simularEspecial,
     desempatar: desempatar
   };

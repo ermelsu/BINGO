@@ -72,7 +72,7 @@
     return {
       versao: VERSAO,
       titulo: 'Bingo da Família',
-      config: { padrao: 'cheia', voz: true, vozNome: null, frases: true, som: true, intervalo: 7, mostrarPorUma: true, papel: false, folhas: 300, porPessoa: 1 },
+      config: { padrao: 'cheia', voz: true, vozNome: null, frases: true, som: true, intervalo: 7, mostrarPorUma: true, papel: false, folhas: 300, porPessoa: 1, numerados: false },
       participantes: [],
       brindes: [],
       rodadas: [],
@@ -159,7 +159,7 @@
   function aplicarConfig(config, parcial) {
     if (!parcial || typeof parcial !== 'object') return;
     if (padraoValido(parcial.padrao)) config.padrao = parcial.padrao;
-    ['voz', 'frases', 'som', 'mostrarPorUma', 'papel'].forEach(function (k) {
+    ['voz', 'frases', 'som', 'mostrarPorUma', 'papel', 'numerados'].forEach(function (k) {
       if (parcial[k] !== undefined && parcial[k] !== null) config[k] = !!parcial[k];
     });
     if (parcial.vozNome !== undefined) config.vozNome = parcial.vozNome ? String(parcial.vozNome) : null;
@@ -317,6 +317,11 @@
       if (!p.cartelas.length && !estado.config.papel) { var n = proximaLivre(false); if (n) p.cartelas.push({ tipo: 'n', numero: n }); }
     });
 
+    if (inteiro(a.pacotes) > 0) {
+      estado.config.numerados = true;
+      if (!estado.brindes.some(ehPacote)) definirPacotes(a.pacotes, true);
+    }
+
     var tem = {};
     estado.brindes.forEach(function (b) { var k = simples(b.nome); tem[k] = (tem[k] || 0) + 1; });
     nomesDeBrindes(Array.isArray(a.brindes) ? a.brindes : []).forEach(function (nome) {
@@ -473,7 +478,7 @@
       estado.participantes.push(p);
       return p;
     });
-    if (novos.length) { ajustarRodadaAberta(true); mudou(); }
+    if (novos.length) { ajustarRodadaAberta(!estado.config.papel); mudou(); }
     return novos;
   }
 
@@ -481,7 +486,7 @@
     garantir();
     if (!achar(estado.participantes, id)) return falha('Essa pessoa não está na lista.');
     estado.participantes = estado.participantes.filter(function (p) { return p.id !== id; });
-    ajustarRodadaAberta(true);
+    ajustarRodadaAberta(!estado.config.papel);
     mudou();
     return { ok: true, erro: null };
   }
@@ -583,6 +588,23 @@
     novos.forEach(function (b) { estado.brindes.push(b); });
     if (novos.length) mudou();
     return novos;
+  }
+
+  /* pacotes numerados: ninguém vê o nome do brinde, só o número colado no pacote */
+  function ehPacote(b) { return /^Pacote \d+$/.test(b.nome); }
+  function definirPacotes(quantos, calado) {
+    garantir();
+    var n = Math.min(200, Math.max(0, inteiro(quantos) || 0)), r = rodadaAtual(), nova = [];
+    var fica = estado.brindes.filter(function (b) { return b.rodada !== null || (r && r.brindeId === b.id); });
+    for (var i = 1; i <= n; i++) {
+      var nome = 'Pacote ' + i;
+      var ja = estado.brindes.filter(function (b) { return b.nome === nome; })[0];
+      nova.push(ja || { id: novoId('b'), nome: nome, rodada: null, ganhador: null });
+    }
+    estado.brindes = fica.filter(function (b) { return nova.indexOf(b) < 0; }).concat(nova);
+    if (estado.especial.brindeId && !achar(estado.brindes, estado.especial.brindeId)) estado.especial.brindeId = null;
+    if (!calado) mudou();
+    return estado.brindes;
   }
 
   function removerBrinde(id) {
@@ -836,6 +858,10 @@
     return lista;
   }
 
+  function ordemDoEspecial(pedido) {
+    return estado.config.papel ? motor().ordemEspecialPapel(pedido) : motor().ordemEspecial(pedido);
+  }
+
   /* monta (ou remonta) a ordem, sem nunca mexer no que já foi visto por todos */
   function montarOrdem(r) {
     var prefixo = r.ordem.slice(0, Math.max(r.pos, r.visto || 0));
@@ -851,7 +877,7 @@
         };
         if (esp.min !== null) pedido.min = esp.min;
         if (esp.max !== null) pedido.max = esp.max;
-        var res = motor().ordemEspecial(pedido);
+        var res = ordemDoEspecial(pedido);
         if (ordemValida(res.ordem, prefixo)) {
           r.ordem = res.ordem.slice();
           r.pedraVitoria = motor().conferir(vencedora, r.ordem, r.padrao).pedraVitoria;
@@ -929,7 +955,8 @@
     var papel = estado.config.papel;
     var semDono = dono || papel ? '' : ' Atenção: essa cartela não está com ninguém da lista.';
     var padrao = r ? r.padrao : estado.config.padrao;
-    if (papel && padrao !== 'cheia') semDono += ' Atenção: com cartela de papel, use "Cartela cheia". Nas outras formas alguém pode fechar antes.';
+    var seguro = padrao === 'cheia' || padrao === 'quina';
+    if (papel && !seguro) semDono += ' Atenção: nesta forma de ganhar, alguém pode fechar antes. Use "' + motor().PADROES.quina.nome + '" ou "' + motor().PADROES.cheia.nome + '".';
     var brinde = achar(estado.brindes, esp.brindeId);
 
     if (r && r.status === 'andamento' && r.especial) return statusValendo(r, cartela, quem, semDono, brinde, resposta, problema);
@@ -965,7 +992,7 @@
     if (precisa > livres) {
       texto += ' Atenção: há ' + plural(livres, 'brinde', 'brindes') + ' para ' + plural(precisa, 'rodada', 'rodadas') + ' até lá.';
     }
-    return resposta('armada', texto, !papel || padrao === 'cheia');
+    return resposta('armada', texto, !papel || seguro);
   }
 
   function statusValendo(r, cartela, quem, semDono, brinde, resposta, problema) {
@@ -1021,7 +1048,7 @@
     var mesa = Math.max(20, estado.participantes.length) * estado.config.porPessoa;
     var s = { vezes: 300, vitorias: 0, menor: null, maior: null };
     for (var i = 0; i < s.vezes; i++) {
-      var res = motor().ordemEspecial(pedido);
+      var res = ordemDoEspecial(pedido);
       var vez = motor().conferir(pedido.vencedora, res.ordem, pedido.padrao).pedraVitoria;
       var antes = false;
       for (var k = 1; k < mesa && !antes; k++) {
@@ -1116,6 +1143,7 @@
   function zerarRodadas() {
     garantir();
     estado.rodadas = [];
+    if (estado.config.numerados) estado.brindes = estado.brindes.filter(ehPacote);
     estado.brindes.forEach(function (b) { b.rodada = null; b.ganhador = null; });
     if (estado.especial.concluida) { estado.especial.ativa = true; estado.especial.concluida = false; } // depois de um ensaio
     ultimoSorteio = 0;
@@ -1137,7 +1165,7 @@
     iniciar: iniciar, assinar: assinar, setTitulo: setTitulo, setConfig: setConfig,
     adicionarParticipantes: adicionarParticipantes, removerParticipante: removerParticipante,
     renomearParticipante: renomearParticipante, darCartela: darCartela, tirarCartela: tirarCartela, trocarCartela: trocarCartela,
-    adicionarBrindes: adicionarBrindes, removerBrinde: removerBrinde, brindesRestantes: brindesRestantes, mensagemBrinde: mensagemBrinde,
+    definirPacotes: definirPacotes, adicionarBrindes: adicionarBrindes, removerBrinde: removerBrinde, brindesRestantes: brindesRestantes, mensagemBrinde: mensagemBrinde,
     novaRodada: novaRodada, sortearBrinde: sortearBrinde, trocarBrinde: trocarBrinde, comecarPedras: comecarPedras,
     sortearPedra: sortearPedra, desfazerPedra: desfazerPedra, sorteadas: sorteadas, rodadaAtual: rodadaAtual,
     resolverRef: resolverRef, buscarCartela: buscarCartela, situacao: situacao, porUma: porUma,

@@ -451,6 +451,11 @@ button.casa:active{background:#ffe89a}
 .resultado--nao .resultado__texto{color:var(--cor-b)}
 .resultado>.acoes,.resultado>.campo{grid-column:2;align-content:start;align-self:start}
 .resultado>.acoes .btn{flex:1 1 100%}
+.roleta--numero .roleta__nome{font-size:clamp(130px,26vh,260px);line-height:1}
+.pacotes{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.pacote{display:grid;place-items:center;min-height:52px;border:2px solid var(--tinta);border-radius:4px;background:var(--chao);font:400 26px/1 var(--letreiro)}
+.pacote--fora{background:none;border-color:var(--tinta-clara);color:var(--tinta-clara);text-decoration:line-through}
+#so-pacotes .ajuda{margin:10px 0 0}
 .lidos{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .lido{position:relative;padding:0;border:0;background:none;min-width:44px;min-height:44px;display:grid;place-items:center}
 .lido--fora{opacity:.75}

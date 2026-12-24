@@ -3,12 +3,14 @@
    só entra o que for novo, e as rodadas já jogadas continuam lá.
 
    participantes: ['Maria', 'João']  ou  [{ nome: 'Maria', cartelas: [12] }]
+   pacotes: quantos brindes numerados. Para brindes com nome, tire esta linha e use
    brindes: um por item; '3x Copo' vira três copos. */
 window.BINGO_AJUSTES = {
-  versao: 2,
+  versao: 3,
   titulo: 'Bingo da Família',
-  config: { papel: true, mostrarPorUma: false },   // só cartelas de papel, folhas de bloco
+  config: { papel: true, mostrarPorUma: false, padrao: 'quina' },   // cartelas de papel; vale horizontal, vertical ou diagonal
   participantes: [],
-  brindes: ['Chinela', 'Conjunto de copos'],
+  pacotes: 20,   // brindes numerados de 1 a 20, sem nome
+  brindes: [],
   especial: null
 };

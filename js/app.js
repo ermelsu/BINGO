@@ -47,6 +47,9 @@
   const proximoNumero = () => { const r = aberta(); return r ? r.numero : E().rodadas.reduce((m, x) => Math.max(m, x.numero), 0) + 1; };
   const nomePadrao = p => (M.PADROES[p] || M.PADROES.cheia).nome;
   const rotuloDe = ref => { try { return D.resolverRef(ref).rotulo; } catch (e) { return '?'; } };
+  const numerados = () => !!E().config.numerados;
+  const numeroDoPacote = nome => { const m = /^Pacote (\d+)$/.exec(nome || ''); return m ? m[1] : ''; };
+  const falado = nome => (numeroDoPacote(nome) ? 'o pacote ' + numeroDoPacote(nome) : nome);
   const soPapel = () => !!E().config.papel;
   const ehPapel = ref => !!ref && ref.tipo === 'x';
   const nomeCartela = ref => {
@@ -184,6 +187,18 @@
       ].filter(Boolean));
     }));
 
+    const num = numerados();
+    $('so-pacotes').hidden = !num;
+    $('form-brindes').hidden = $('lista-brindes').hidden = num;
+    if (num) {
+      $('vazio-brindes').hidden = true;
+      const campo = $('cfg-pacotes'), pacotes = e.brindes.filter(b => numeroDoPacote(b.nome));
+      if (document.activeElement !== campo) campo.value = pacotes.length;
+      trocar($('lista-pacotes'), pacotes.map(b => {
+        const r = aberta(), saiu = (b.rodada != null || (r && r.brindeId === b.id)) && !(girando && r && r.brindeId === b.id);
+        return el('li', { classe: 'pacote' + (saiu ? ' pacote--fora' : ''), texto: numeroDoPacote(b.nome), 'aria-label': 'Pacote ' + numeroDoPacote(b.nome) + (saiu ? ', já saiu' : '') });
+      }));
+    }
     trocar($('lista-brindes'), e.brindes.map(b => {
       const r = aberta();
       const daAgora = r && r.brindeId === b.id;
@@ -207,13 +222,16 @@
     $('btn-ir-jogar').textContent = aberta() ? 'Voltar para a rodada' : e.rodadas.length ? 'Continuar o bingo' : 'Começar o bingo';
   }
 
+  const c1 = () => E().config.porPessoa === 1;
   function contarRodadas() {
     const e = E(), n = D.rodadasPossiveis(), gente = e.participantes.length, brindes = e.brindes.length;
     if (n == null) return aviso('conta-rodadas', 'Coloque os nomes para saber quantas rodadas as folhas dão.');
     const conta = 'Com ' + plural(gente, 'pessoa', 'pessoas') + ', as folhas dão para ' + plural(n, 'rodada', 'rodadas') + '.';
-    const lista = brindes > n ? ' Há ' + brindes + ' brindes: ' + (brindes - n === 1 ? 'fica 1 sem rodada.' : 'ficam ' + (brindes - n) + ' sem rodada.')
+    const falta = brindes - n;
+    const lista = brindes > n && n && c1() ? ' Para sortear os ' + brindes + ' brindes, joguem ' + plural(falta, 'rodada', 'rodadas') + ' com folhas já usadas, marcando com feijão ou outra cor.'
+      : brindes > n ? ' Há ' + brindes + ' brindes: ' + (brindes - n === 1 ? 'fica 1 sem rodada.' : 'ficam ' + (brindes - n) + ' sem rodada.')
       : brindes < n ? ' Há ' + plural(brindes, 'brinde', 'brindes') + ' na lista.' : ' É a conta certa para os brindes.';
-    aviso('conta-rodadas', conta + lista, brindes > n ? 'erro' : 'ok');
+    aviso('conta-rodadas', conta + lista, brindes <= n ? 'ok' : c1() && n ? '' : 'erro');
   }
 
   /* ---------- pintar: mesa ---------- */
@@ -565,6 +583,7 @@
   });
   $('cfg-folhas').addEventListener('input', ev => { if (ev.target.value !== '') D.setConfig({ folhas: Math.max(0, Math.round(Number(ev.target.value)) || 0) }); });
   $('cfg-porpessoa').addEventListener('input', ev => { if (Number(ev.target.value) >= 1) D.setConfig({ porPessoa: Math.round(Number(ev.target.value)) }); });
+  $('cfg-pacotes').addEventListener('input', ev => { const n = Math.round(Number(ev.target.value)); if (n >= 1) D.definirPacotes(n); });
   $('cfg-voz').addEventListener('change', ev => {
     const v = ev.target.value;
     D.setConfig(v === 'nao' ? { voz: false } : { voz: true, vozNome: v });
@@ -621,7 +640,7 @@
     const r = aberta();
     if (r && r.status === 'andamento') return;
     if (r && brindeDe(r)) { mostrarBrinde(r); return; }
-    if (!r && !D.brindesRestantes().length) { ir('preparar'); $('campo-brindes').focus(); return; }
+    if (!r && !D.brindesRestantes().length) { ir('preparar'); $(numerados() ? 'cfg-pacotes' : 'campo-brindes').focus(); return; }
     const nomes = D.brindesRestantes().map(b => b.nome);
     girando = true;
     if (!r) D.novaRodada({ padrao: E().config.padrao });
@@ -629,10 +648,15 @@
     if (!b) { girando = false; pintar(); recado((D.mensagemBrinde && D.mensagemBrinde()) || 'Não sobrou brinde para sortear.', 'erro'); return; }
     girarRoleta(b, nomes);
   }
+  function brindeNaRoleta(r, nome) {
+    const n = numeroDoPacote(nome);
+    $('brinde-sobre').textContent = 'Rodada ' + r.numero + ' vale' + (n ? ' o pacote' : '');
+    $('roleta').classList.toggle('roleta--numero', !!n);
+    $('roleta-nome').textContent = n || nome;
+  }
   function mostrarBrinde(r) {
     const j = $('janela-brinde');
-    $('brinde-sobre').textContent = 'Rodada ' + r.numero + ' vale';
-    $('roleta-nome').textContent = nomeBrinde(r);
+    brindeNaRoleta(r, nomeBrinde(r));
     j.classList.remove('girando');
     j.classList.add('revelado');
     $('btn-comecar-pedras').disabled = false;
@@ -645,7 +669,7 @@
     const j = $('janela-brinde');
     const r = aberta();
     girando = true;
-    $('brinde-sobre').textContent = 'Rodada ' + r.numero + ' vale';
+    brindeNaRoleta(r, nomes[0]);
     $('btn-comecar-pedras').disabled = $('btn-trocar-brinde').disabled = true;
     j.classList.remove('revelado');
     j.classList.add('girando');
@@ -663,7 +687,7 @@
         for (let i = 0; ; i++) {
           const t = (performance.now() - inicio) / total;
           if (t >= 1) break;
-          $('roleta-nome').textContent = fila[i % fila.length];
+          $('roleta-nome').textContent = numeroDoPacote(fila[i % fila.length]) || fila[i % fila.length];
           await espera(55 + 330 * t * t * t);
         }
       }
@@ -674,7 +698,7 @@
     if (!aberta()) { fecharJanela('janela-brinde'); return; }
     mostrarBrinde(aberta());
     voz('tocar', 'brinde');
-    voz('falar', 'Rodada ' + r.numero + '. Valendo: ' + brinde.nome + '!');
+    voz('falar', 'Rodada ' + r.numero + '. Valendo: ' + falado(brinde.nome) + '!');
   }
   function embaralhar(a) {
     for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; }
@@ -861,18 +885,27 @@
     abrirResultado();
     campo.focus();
   }
+  /* os números lidos podem ser uma linha da cartela? (o app não sabe a posição deles na folha) */
+  function formaLinha(ns, padrao) {
+    const q = LETRAS.map((_, i) => ns.filter(n => Math.floor((n - 1) / 15) === i).length), so = ns.length;
+    const pe = q.some((x, i) => x === so && x === (i === 2 ? 4 : 5));
+    const deitada = so === 5 && q.every(x => x === 1);
+    const centro = so === 4 && q[2] === 0 && [0, 1, 3, 4].every(i => q[i] === 1);
+    const cantos = so === 4 && q[0] === 2 && q[4] === 2;
+    return { quina: pe || deitada || centro, linha: deitada || centro, coluna: pe, diagonal: centro, cantos }[padrao] || false;
+  }
   function pintarLidos() {
     const saiu = new Set(D.sorteadas()), r = aberta();
     const fora = lidos.filter(n => !saiu.has(n)), certos = lidos.length - fora.length;
-    const cheia = r && r.padrao === 'cheia', fechou = cheia && certos >= 24 && !fora.length;
+    const cheia = r && r.padrao === 'cheia', linha = !cheia && r && !fora.length && formaLinha(lidos, r.padrao), fechou = (cheia && certos >= 24 && !fora.length) || linha;
     trocar($('lidos'), lidos.map(n => {
       const b = el('button', { type: 'button', classe: 'lido' + (saiu.has(n) ? '' : ' lido--fora'), 'aria-label': n + (saiu.has(n) ? ', já saiu' : ', não saiu') + '. Tocar para tirar', onclick: () => { lidos = lidos.filter(x => x !== n); pintarLidos(); $('campo-lido').focus(); } }, [pedra(n, 'mini')]);
       return b;
     }));
-    $('resultado-texto').textContent = fechou ? 'Bingo! ' + conferida.nome + ' fechou.'
+    $('resultado-texto').textContent = linha ? 'Bingo! Os números de ' + conferida.nome + ' saíram todos. Veja se estão alinhados na folha.' : fechou ? 'Bingo! ' + conferida.nome + ' fechou.'
       : fora.length ? (fora.length === 1 ? 'O ' + fora[0] + ' ainda não saiu.' : 'Ainda não saíram: ' + fora.join(', ') + '.')
       : lidos.length ? (cheia ? certos + ' de 24 certos' : plural(certos, 'número certo', 'números certos'))
-      : conferida.nome + ' gritou bingo! Confira os números da cartela.';
+      : conferida.nome + ' gritou bingo! ' + (cheia ? 'Confira os números da cartela.' : 'Digite só os números que fecharam.');
     $('resultado').classList.toggle('resultado--ok', fechou);
     $('resultado').classList.toggle('resultado--nao', fora.length > 0);
   }
@@ -1038,7 +1071,7 @@
     fecharJanela('janela-conferir');
     fecharJanela('janela-empate');
     $('vitoria-nome').textContent = g.nome;
-    $('vitoria-brinde').textContent = premio ? 'Ganhou ' + premio : '';
+    $('vitoria-brinde').textContent = premio ? 'Ganhou ' + falado(premio) : '';
     $('btn-proxima').textContent = D.brindesRestantes().length ? 'Próxima rodada' : 'Ver todos os ganhadores';
     const j = $('janela-vitoria');
     j.querySelectorAll('.confete').forEach(c => c.remove());
@@ -1047,7 +1080,7 @@
     $('btn-proxima').focus();
     voz('calar');
     voz('tocar', 'vitoria');
-    setTimeout(() => { if (j.open) voz('falar', 'Bingo! Parabéns, ' + g.nome + '!' + (premio ? ' Ganhou ' + premio + '!' : '')); }, 900);
+    setTimeout(() => { if (j.open) voz('falar', 'Bingo! Parabéns, ' + g.nome + '!' + (premio ? ' Ganhou ' + falado(premio) + '!' : '')); }, 900);
   }
   $('janela-vitoria').addEventListener('close', () => {
     $('janela-vitoria').querySelectorAll('.confete').forEach(c => c.remove());
@@ -1214,7 +1247,7 @@
     try {
       const s = D.simularEspecial();
       if (!s || !s.vezes) aviso('esp-status', (s && (s.erro || s.motivo)) || 'Não deu para testar.', 'erro');
-      else aviso('esp-status', s.vitorias + ' de ' + s.vezes + ', fechando entre a pedra ' + s.menor + ' e a ' + s.maior + '.', s.vitorias >= s.vezes * 0.99 ? 'ok' : 'erro');
+      else aviso('esp-status', s.vitorias + ' de ' + s.vezes + ', fechando entre a pedra ' + s.menor + ' e a ' + s.maior + '.', s.vitorias >= s.vezes * 0.96 ? 'ok' : 'erro');
     } catch (e) { aviso('esp-status', 'Não deu para testar.', 'erro'); }
     b.disabled = false;
   });

@@ -37,6 +37,11 @@
     </div>
     <div class="bloco bloco--brindes">
       <h2>Brindes <span class="selo" id="total-brindes">0</span></h2>
+      <div id="so-pacotes" hidden>
+        <label class="campo">Quantos pacotes vão ser sorteados <input id="cfg-pacotes" type="number" inputmode="numeric" min="1" max="200"></label>
+        <p class="ajuda">Cole um número em cada pacote. Aqui só aparece o número, nunca o que tem dentro.</p>
+        <ul class="pacotes" id="lista-pacotes"></ul>
+      </div>
       <form class="linha-form" id="form-brindes"><textarea id="campo-brindes" rows="2" placeholder="Um brinde por linha" aria-label="Brindes"></textarea><button class="btn btn--principal">Adicionar</button></form>
       <ul class="lista" id="lista-brindes"></ul>
       <p class="vazio" id="vazio-brindes">Coloque aqui tudo o que vai ser sorteado.</p>
