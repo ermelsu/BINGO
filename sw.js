@@ -1,16 +1,16 @@
 /* A cópia que faz o bingo abrir na hora e funcionar sem internet.
-   Cada versão fica na própria pasta (v8, v9...) e não muda depois de publicada. A cópia só é trocada
+   Cada versão fica na própria pasta (v9, v10...) e não muda depois de publicada. A cópia só é trocada
    quando a versão nova chegou inteira: uma versão nunca se mistura com a outra.
    Para publicar uma mudança: copie a pasta para o próximo número e troque o número aqui e no index.html. */
 'use strict';
 
-const VERSAO = 'v8/';
+const VERSAO = 'v9/';
 const PREFIXO = 'bingo-familia-';
 const CACHE = PREFIXO + VERSAO;
 const ESPERA = 2500;
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'img/icone.svg', 'fontes/lilita-one.woff2', 'fontes/atkinson-next.woff2',
-  ...['css/estilo.css', 'js/ajustes.js', 'js/motor.js', 'js/frases.js', 'js/dados.js', 'js/voz.js', 'js/app.js',
+  ...['css/estilo.css', 'js/ajustes.js', 'js/motor.js', 'js/frases.js', 'js/dados.js', 'js/voz.js', 'js/olho.js', 'js/olho-rede.js', 'js/app.js',
     'img/presente.svg', 'img/pisca-pisca.svg'].map(a => VERSAO + a)
 ];
 const raiz = self.registration.scope;

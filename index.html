@@ -8,7 +8,7 @@
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="v8/css/estilo.css">
+<link rel="stylesheet" href="v9/css/estilo.css">
 </head>
 <body class="app" data-tela="preparar" data-mesa="espera">
 <header class="topo">
@@ -105,6 +105,7 @@
 <dialog class="janela janela--conferir" id="janela-conferir">
   <header class="janela__topo"><h2 id="conferir-titulo">Os números saíram?</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
   <div class="etapa" id="conferir-numeros">
+    <button class="btn btn--principal btn--foto" id="btn-foto" type="button">Tirar foto da cartela</button>
     <p class="ajuda" id="conferir-ajuda"></p>
     <form class="linha-form" id="form-lidos" novalidate><input id="campo-lido" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="Número" aria-label="Número da cartela"><button class="btn btn--leve">Conferir número</button></form>
     <div class="lidos" id="lidos"></div>
@@ -134,12 +135,26 @@
 <dialog class="janela janela--especial" id="janela-especial">
   <header class="janela__topo"><h2>Ajustes avançados</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
   <form class="etapa" id="form-especial" novalidate>
+    <button class="btn btn--foto" id="esp-foto" type="button">Foto da cartela</button>
     <fieldset class="cinco"><legend>5 números de uma coluna, de cima para baixo</legend><div class="cinco__campos" id="esp-numeros"></div></fieldset>
     <label class="campo">Rodada <input id="esp-rodada" type="number" inputmode="numeric" min="1"></label>
     <label class="campo">Pacote <select id="esp-brinde"></select></label>
     <p class="aviso" id="esp-status" role="status"></p>
     <div class="acoes"><button class="btn btn--principal" id="esp-ligar">Ligar</button><button class="btn btn--leve" id="esp-testar" type="button">Testar</button><button class="btn btn--perigo" id="esp-desligar" type="button">Desligar</button></div>
   </form>
+</dialog>
+
+<dialog class="janela janela--foto" id="janela-foto">
+  <header class="janela__topo"><h2 id="foto-titulo">Lendo a cartela…</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
+  <div class="etapa">
+    <div class="foto" id="foto-lida"><canvas id="foto-tela" width="600" height="600"></canvas><div class="foto__casas" id="foto-casas"></div></div>
+    <div class="cantos" id="foto-cantos" hidden><canvas id="cantos-tela"></canvas><svg id="cantos-linhas" aria-hidden="true"><polygon id="cantos-forma"/></svg></div>
+    <p class="veredito" id="foto-veredito" role="status"></p>
+    <p class="ajuda" id="foto-ajuda"></p>
+    <form class="linha-form" id="foto-corrigir" hidden novalidate><input id="foto-numero" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Número certo desta casa"><button class="btn btn--principal">Corrigir</button></form>
+    <div class="acoes" id="foto-acoes"><button class="btn btn--principal" id="foto-usar" type="button">Escolher quem ganhou</button><button class="btn btn--leve" id="foto-ajustar" type="button">Ajustar os cantos</button><button class="btn btn--leve" id="foto-outra" type="button">Tirar outra foto</button></div>
+  </div>
+  <input id="foto-arquivo" type="file" accept="image/*" hidden>
 </dialog>
 
 <dialog class="janela janela--opcoes" id="janela-opcoes">
@@ -161,11 +176,12 @@
 <datalist id="nomes"></datalist>
 <div class="recado" id="recado" role="status" hidden></div>
 
-<script src="v8/js/ajustes.js"></script>
-<script src="v8/js/motor.js"></script>
-<script src="v8/js/frases.js"></script>
-<script src="v8/js/dados.js"></script>
-<script src="v8/js/voz.js"></script>
-<script src="v8/js/app.js"></script>
+<script src="v9/js/ajustes.js"></script>
+<script src="v9/js/motor.js"></script>
+<script src="v9/js/frases.js"></script>
+<script src="v9/js/dados.js"></script>
+<script src="v9/js/voz.js"></script>
+<script src="v9/js/olho.js"></script>
+<script src="v9/js/app.js"></script>
 </body>
 </html>
