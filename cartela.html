@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha cartela</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="app app--jogador">
+<header class="jogador__topo"><p class="jogador__nome" id="nome"></p></header>
+<main class="jogador" id="cartelas"><!-- uma .cartela por cartela, casas são <button> --></main>
+<section class="jogador__pedir" id="pedir" hidden><form class="linha-form" id="form-numero"><label class="campo">Número da sua cartela <input id="campo-numero" type="number" inputmode="numeric" min="1" max="999"></label><button class="btn btn--principal">Abrir cartela</button></form><p class="aviso aviso--erro" id="pedir-aviso" role="alert" hidden></p></section>
+<footer class="jogador__acoes" id="acoes" hidden><button class="btn btn--bingo btn--gigante" id="btn-bingo" type="button">BINGO!</button><button class="btn btn--leve" id="btn-limpar" type="button">Limpar para a próxima rodada</button></footer>
+<dialog class="janela janela--grito" id="janela-grito"><p class="grito">BINGO!</p><p id="grito-nome"></p><p class="ajuda" id="grito-ajuda"></p><button class="btn btn--leve" data-fechar type="button">Voltar para a cartela</button></dialog>
+<dialog class="janela janela--confirmar" id="janela-limpar"><p>Tirar todos os feijões da cartela?</p><div class="acoes"><button class="btn btn--principal" id="limpar-sim" type="button">Tirar todos</button><button class="btn btn--leve" data-fechar type="button">Deixar como está</button></div></dialog>
+<script src="js/motor.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/cartela.js"></script>
+</body>
+</html>

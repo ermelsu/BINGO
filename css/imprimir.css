@@ -1,0 +1,77 @@
+/* Folha A4 de cartelas. Uma tinta só; as linhas fazem o trabalho, não o preenchimento. */
+@page{size:A4 portrait;margin:0}
+.app--imprimir{--u:min(1mm,calc((100vw - 24px)/210))}
+
+.barra-impressao{
+  display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;
+  padding:12px 20px;background:var(--papel);border-bottom:3px solid var(--tinta);position:sticky;top:0;z-index:5;
+}
+.barra-impressao .campo{font-size:16px;min-width:96px}
+.barra-impressao #btn-imprimir{margin-left:auto}
+
+.folhas{display:grid;gap:24px;justify-content:center;padding:24px 12px}
+.folha{
+  width:calc(var(--u)*210);height:calc(var(--u)*297);padding:calc(var(--u)*9);
+  background:#fff;overflow:hidden;
+  display:grid;gap:calc(var(--u)*9);
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  break-inside:avoid;
+}
+[data-por-folha="2"] .folha{grid-template-rows:repeat(2,minmax(0,1fr))}
+[data-por-folha="4"] .folha{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+
+/* tamanhos por formato (em u = 1 mm na folha) */
+.folha{--num:22;--letra:21;--cab:9;--traco:.95;--moldura:1.1}
+[data-por-folha="2"] .folha{--num:15.5;--letra:12.5;--cab:6.5;--traco:.8;--moldura:.9}
+[data-por-folha="4"] .folha{--num:11.5;--letra:11;--cab:5;--traco:.7;--moldura:.8}
+
+.folha .cartela{
+  container-type:normal;display:flex;flex-direction:column;min-width:0;min-height:0;width:auto;height:100%;
+  padding:calc(var(--u)*2);background:#fff;color:var(--tinta);
+  border:calc(var(--u)*var(--moldura)) solid var(--tinta);
+}
+.folha .cartela__cabeca{
+  flex:none;flex-wrap:nowrap;align-items:baseline;padding:0 calc(var(--u)*1.5) calc(var(--u)*1.2);
+  font-size:calc(var(--u)*var(--cab));line-height:1.2;
+}
+.folha .cartela__titulo,.folha .cartela__nome{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folha .cartela__nome{flex-shrink:.2}
+.folha .cartela__rotulo{flex:none}
+[data-por-folha="4"] .cartela__titulo:has(+.cartela__nome){display:none}
+.app--imprimir>.vazio{padding:32px 20px;text-align:center;font-size:22px;color:var(--tinta)}
+.folha .cartela__letras{flex:none;gap:0;background:none;border:calc(var(--u)*var(--traco)) solid var(--tinta);border-bottom:0}
+.folha .cartela__letras span{
+  background:none;color:var(--tinta);padding:.06em 0 .12em;
+  font-size:calc(var(--u)*var(--letra));line-height:1;
+}
+.folha .cartela__grade{
+  flex:1;min-height:0;gap:0;background:none;grid-template-rows:repeat(5,minmax(0,1fr));
+  border-left:calc(var(--u)*var(--traco)) solid var(--tinta);border-top:calc(var(--u)*var(--traco)*2.2) solid var(--tinta);
+  border-right:0;border-bottom:0;
+}
+.folha .casa{
+  aspect-ratio:auto;min-height:0;background:#fff;color:var(--tinta);cursor:default;
+  font-size:calc(var(--u)*var(--num));
+  border-right:calc(var(--u)*var(--traco)) solid var(--tinta);border-bottom:calc(var(--u)*var(--traco)) solid var(--tinta);
+}
+.folha .casa.livre{
+  background:#fff url(../img/flor-tinta.svg) center/auto 88% no-repeat;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.folha .casa.livre .casa__num{font-size:.34em;background:#fff;color:var(--tinta)}
+.folha .feijao{display:none}
+
+@media screen and (max-width:640px){
+  .barra-impressao{position:static;padding:12px}
+  .barra-impressao .campo{flex:1 1 90px}
+  .barra-impressao #btn-imprimir{flex:1 1 100%}
+}
+
+@media print{
+  html,body.app--imprimir{display:block;margin:0;padding:0;min-height:0;height:auto;background:#fff}
+  .app--imprimir{--u:1mm}
+  .barra-impressao,.vazio,.recado,.pontinho{display:none!important}
+  main.folhas{display:block;padding:0;margin:0}
+  .folha{width:210mm;height:296.5mm;break-after:page}
+  .folha:last-child{break-after:auto}
+}

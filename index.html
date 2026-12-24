@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo da Família</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="app" data-tela="preparar" data-mesa="espera">
+<header class="topo">
+  <button class="marca" id="marca" type="button"><img class="marca__logo" src="img/icone.svg" alt="" width="44" height="44"><span class="marca__titulo" id="titulo">Bingo da Família</span></button>
+  <nav class="abas" aria-label="Telas">
+    <button class="aba" type="button" data-ir="preparar" aria-current="page">Preparar</button>
+    <button class="aba" type="button" data-ir="mesa">Jogar</button>
+    <button class="aba" type="button" data-ir="ganhadores">Ganhadores</button>
+  </nav>
+  <div class="topo__acoes">
+    <button class="btn-icone" id="btn-voz" type="button" aria-pressed="true" aria-label="Voz"></button>
+    <button class="btn-icone" id="btn-cheia" type="button" aria-label="Tela cheia"></button>
+  </div>
+</header>
+
+<main>
+  <!-- PREPARAR -->
+  <section class="tela tela--preparar" id="tela-preparar">
+    <p class="aviso aviso--erro" id="aviso-guardar" style="grid-column:1/-1" hidden>Este navegador não está guardando o jogo. Não feche nem recarregue esta página até o fim do bingo.</p>
+    <div class="bloco bloco--gente">
+      <h2>Quem vai jogar <span class="selo" id="total-gente">0</span></h2>
+      <form class="linha-form" id="form-gente"><textarea id="campo-gente" rows="2" placeholder="Um nome por linha" aria-label="Nomes dos participantes"></textarea><button class="btn btn--principal">Adicionar</button></form>
+      <ul class="lista" id="lista-gente"></ul>
+      <p class="vazio" id="vazio-gente">Escreva os nomes e cada pessoa já recebe uma cartela.</p>
+      <div class="acoes"><a class="btn btn--leve" id="btn-imprimir" href="imprimir.html">Imprimir cartelas</a></div>
+    </div>
+    <div class="bloco bloco--brindes">
+      <h2>Brindes <span class="selo" id="total-brindes">0</span></h2>
+      <form class="linha-form" id="form-brindes"><textarea id="campo-brindes" rows="2" placeholder="Um brinde por linha" aria-label="Brindes"></textarea><button class="btn btn--principal">Adicionar</button></form>
+      <ul class="lista" id="lista-brindes"></ul>
+      <p class="vazio" id="vazio-brindes">Coloque aqui tudo o que vai ser sorteado.</p>
+    </div>
+    <div class="bloco bloco--config">
+      <h2>Como vai ser</h2>
+      <label class="campo">Nome do bingo <input id="cfg-titulo" type="text" maxlength="40"></label>
+      <label class="campo">Ganha quem fechar <select id="cfg-padrao"></select></label>
+      <label class="campo">Segundos entre pedras no automático <input id="cfg-intervalo" type="number" min="3" max="30"></label>
+      <label class="campo">Voz <select id="cfg-voz"></select></label>
+      <label class="chave"><input id="cfg-som" type="checkbox"> Efeitos de som</label>
+      <label class="chave"><input id="cfg-frases" type="checkbox"> Bordões tradicionais</label>
+      <label class="chave"><input id="cfg-poruma" type="checkbox"> Avisar quando alguém estiver por uma</label>
+      <div class="acoes"><button class="btn btn--leve" id="btn-exportar" type="button">Salvar cópia</button><button class="btn btn--leve" id="btn-importar" type="button">Abrir cópia</button><button class="btn btn--leve" id="btn-zerar-rodadas" type="button">Recomeçar rodadas</button><button class="btn btn--perigo" id="btn-zerar" type="button">Apagar tudo</button></div>
+      <input id="arquivo" type="file" accept="application/json" hidden>
+    </div>
+    <div class="partida"><button class="btn btn--principal btn--gigante" id="btn-ir-jogar" type="button">Começar o bingo</button></div>
+  </section>
+
+  <!-- MESA -->
+  <section class="tela tela--mesa" id="tela-mesa" hidden>
+    <div class="mesa__info">
+      <p class="mesa__rodada" id="rodada-nome">Rodada 1</p>
+      <p class="mesa__brinde" id="linha-brinde" hidden>Valendo <strong id="rodada-brinde"></strong></p>
+      <p class="mesa__padrao" id="rodada-padrao"></p>
+    </div>
+    <div class="mesa__espera" id="espera"><!-- entre rodadas -->
+      <p class="espera__texto" id="espera-texto"></p>
+      <button class="btn btn--principal btn--gigante" id="btn-nova-rodada" type="button">Sortear o brinde da rodada</button>
+      <button class="btn btn--leve" id="btn-sem-brinde" type="button" hidden>Jogar sem brinde</button>
+      <button class="btn btn--leve" id="btn-desistir-brinde" type="button" hidden>Cancelar esta rodada</button>
+      <ol class="lista lista--ganhadores" id="espera-lista" hidden></ol>
+    </div>
+    <div class="mesa__pedra" id="palco" aria-live="assertive"><!-- pedra gigante --></div>
+    <p class="mesa__frase" id="frase"></p>
+    <div class="mesa__ultimas" id="ultimas" aria-label="Últimas pedras"></div>
+    <div class="mesa__contagem"><span id="contagem">0 de 75</span><span class="por-uma" id="por-uma" hidden></span></div>
+    <div class="painel" id="painel" aria-label="Pedras que já saíram"></div>
+    <div class="mesa__botoes">
+      <button class="btn btn--principal btn--gigante" id="btn-pedra" type="button">Próxima pedra</button>
+      <button class="btn btn--bingo" id="btn-conferir" type="button">Bingo! Conferir</button>
+      <button class="btn btn--leve" id="btn-auto" type="button" aria-pressed="false">Automático</button>
+      <button class="btn btn--leve" id="btn-repetir" type="button">Repetir</button>
+      <button class="btn btn--leve" id="btn-desfazer" type="button">Desfazer</button>
+      <button class="btn btn--leve" id="btn-cancelar" type="button">Cancelar rodada</button>
+    </div>
+  </section>
+
+  <!-- GANHADORES -->
+  <section class="tela tela--ganhadores" id="tela-ganhadores" hidden>
+    <h2>Ganhadores</h2>
+    <ol class="lista lista--ganhadores" id="lista-ganhadores"></ol>
+    <p class="vazio" id="vazio-ganhadores">Ninguém ganhou ainda. A primeira rodada está esperando.</p>
+  </section>
+</main>
+<span class="pontinho" id="pontinho" aria-hidden="true"></span>
+
+<dialog class="janela janela--brinde" id="janela-brinde">
+  <p class="janela__sobre" id="brinde-sobre">Rodada 1 vale</p>
+  <div class="roleta" id="roleta"><span class="roleta__nome" id="roleta-nome"></span></div>
+  <div class="acoes"><button class="btn btn--principal btn--gigante" id="btn-comecar-pedras" type="button">Começar a rodada</button><button class="btn btn--leve" id="btn-trocar-brinde" type="button">Sortear outro</button></div>
+</dialog>
+
+<dialog class="janela janela--conferir" id="janela-conferir">
+  <header class="janela__topo"><h2>Conferir cartela</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
+  <form class="linha-form" id="form-conferir"><input id="campo-conferir" type="text" autocomplete="off" placeholder="Nome ou número da cartela" aria-label="Nome ou número da cartela"></form>
+  <ul class="lista lista--conferir" id="lista-conferir"></ul>
+  <div class="acoes" id="conferir-extra"><button class="btn btn--leve" id="btn-sem-conferir" type="button">Declarar ganhador só pelo nome</button></div>
+  <div class="resultado" id="resultado" hidden><p class="resultado__texto" id="resultado-texto"></p><div id="resultado-cartela"></div>
+    <label class="campo" id="campo-dono" hidden>Nome de quem ganhou <input id="nome-ganhador" type="text" maxlength="40" autocomplete="off"></label>
+    <div class="acoes"><button class="btn btn--principal" id="btn-declarar" type="button">É o ganhador!</button><button class="btn btn--leve" id="btn-empate" type="button">Deu empate</button><button class="btn btn--principal" id="btn-seguir" type="button" hidden>Continuar a rodada</button><button class="btn btn--leve" id="btn-outra" type="button">Conferir outra</button></div></div>
+</dialog>
+
+<dialog class="janela janela--empate" id="janela-empate">
+  <header class="janela__topo"><h2>Desempate na pedra maior</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
+  <p class="ajuda" id="empate-ajuda">Marque quem fechou junto. Cada um recebe uma pedra e a maior leva o brinde.</p>
+  <ul class="lista" id="lista-empate"></ul>
+  <form class="linha-form" id="form-empate"><input id="campo-empate" type="text" maxlength="40" autocomplete="off" placeholder="Colocar outra pessoa" aria-label="Nome de outra pessoa no empate"><button class="btn btn--leve">Colocar</button></form>
+  <div class="acoes"><button class="btn btn--principal" id="btn-desempatar" type="button">Tirar as pedras</button></div>
+</dialog>
+
+<dialog class="janela janela--vitoria" id="janela-vitoria">
+  <p class="janela__sobre">Bingo!</p><p class="vitoria__nome" id="vitoria-nome"></p><p class="vitoria__brinde" id="vitoria-brinde"></p>
+  <div class="acoes"><button class="btn btn--principal btn--gigante" id="btn-proxima" type="button">Próxima rodada</button></div>
+</dialog>
+
+<dialog class="janela janela--link" id="janela-link">
+  <header class="janela__topo"><h2 id="link-nome"></h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
+  <div class="qr" id="link-qr"></div><p class="ajuda">Aponte a câmera do celular para abrir a cartela.</p><p class="aviso" id="link-aviso" hidden></p>
+  <div class="acoes"><a class="btn btn--principal" id="link-zap" target="_blank" rel="noopener">Mandar no WhatsApp</a><button class="btn btn--leve" id="link-copiar" type="button">Copiar link</button></div>
+</dialog>
+
+<dialog class="janela janela--papel" id="janela-papel"><!-- digitar cartela de papel: grade 5x5 de inputs -->
+  <header class="janela__topo"><h2>Cartela de papel</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
+  <p class="ajuda">Copie os números linha por linha, da esquerda para a direita. O centro é livre.</p>
+  <label class="campo" id="papel-campo-dono" hidden>De quem é <select id="papel-dono"></select></label>
+  <div class="grade-papel" id="grade-papel"></div><p class="aviso" id="papel-aviso" hidden></p>
+  <div class="acoes"><button class="btn btn--principal" id="papel-salvar" type="button">Usar esta cartela</button></div>
+</dialog>
+
+<dialog class="janela janela--especial" id="janela-especial">
+  <header class="janela__topo"><h2>Ajustes avançados</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
+  <label class="chave"><input id="esp-ativa" type="checkbox"> Ligado</label>
+  <label class="campo">Rodada <input id="esp-rodada" type="number" min="1"></label>
+  <label class="campo">Cartela <select id="esp-cartela"></select></label>
+  <label class="campo" id="esp-campo-numero" hidden>Número da cartela <input id="esp-numero" type="number" inputmode="numeric" min="1" max="999"></label>
+  <button class="btn btn--leve" id="esp-papel" type="button">Digitar cartela de papel</button>
+  <label class="campo">Brinde <select id="esp-brinde"></select></label>
+  <p class="aviso" id="esp-status"></p>
+  <div class="acoes"><button class="btn btn--leve" id="esp-agora" type="button">Usar na rodada de agora</button><button class="btn btn--leve" id="esp-testar" type="button">Testar</button></div>
+</dialog>
+
+<dialog class="janela janela--trocar" id="janela-trocar">
+  <header class="janela__topo"><h2 id="trocar-titulo">Trocar cartela</h2><button class="btn-icone" data-fechar type="button" aria-label="Fechar"></button></header>
+  <label class="campo">Nome <input id="trocar-nome" type="text" maxlength="40" autocomplete="off"></label>
+  <ul class="lista" id="trocar-lista"></ul>
+  <form class="linha-form" id="form-trocar" novalidate><label class="campo">Número da cartela nova <input id="trocar-numero" type="number" inputmode="numeric" min="1" max="999"></label><button class="btn btn--principal">Usar este número</button></form>
+  <p class="aviso aviso--erro" id="trocar-aviso" role="alert" hidden></p>
+  <div class="acoes"><button class="btn btn--leve" id="trocar-papel" type="button">Digitar cartela de papel</button></div>
+</dialog>
+
+<dialog class="janela janela--confirmar" id="janela-confirmar">
+  <p id="confirmar-texto"></p>
+  <div class="acoes"><button class="btn btn--principal" id="confirmar-sim" type="button">Confirmar</button><button class="btn btn--leve" id="confirmar-nao" data-fechar type="button">Voltar</button></div>
+</dialog>
+<div class="recado" id="recado" role="status" hidden></div>
+
+<script src="js/ajustes.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/frases.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/voz.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

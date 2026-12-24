@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imprimir cartelas</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/imprimir.css">
+</head>
+<body class="app app--imprimir">
+<header class="barra-impressao">
+  <a class="btn btn--leve" href="index.html">Voltar</a>
+  <label class="campo">Quais <select id="imp-quais"><option value="gente">De quem vai jogar</option><option value="faixa">Por número</option></select></label>
+  <label class="campo" id="campo-de">De <input id="imp-de" type="number" min="1" max="999" value="1"></label>
+  <label class="campo" id="campo-ate">Até <input id="imp-ate" type="number" min="1" max="999" value="16"></label>
+  <label class="campo">Por folha <select id="imp-folha"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></label>
+  <button class="btn btn--principal" id="btn-imprimir" type="button">Imprimir</button>
+</header>
+<p class="vazio" id="imp-vazio" hidden></p>
+<main class="folhas" id="folhas" data-por-folha="2"><!-- .folha > .cartela (sem feijão) --></main>
+<script src="js/ajustes.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/imprimir.js"></script>
+</body>
+</html>
